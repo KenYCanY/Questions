@@ -1,78 +1,56 @@
-let pipeline;
+// embedding.js (or .mjs, or with "type": "module" in package.json)
 
-let embedderInstance;
+let pipeline;
+let _embedderInstance = null;
+
+// Promise resolves when model load completes (success or failure)
+let modelLoadedResolve;
+export const modelLoadedPromise = new Promise((resolve) => {
+  modelLoadedResolve = resolve;
+});
 
 (async () => {
   try {
-    const transformersModule = await import("@xenova/transformers");
-    pipeline = transformersModule.pipeline;
+    console.log("Attempting to load @xenova/transformers...");
+    const { pipeline: p } = await import("@xenova/transformers");
+    pipeline = p;
 
-    console.log("Loading model: all-MiniLM-L6-v2...");
-    embedderInstance = await pipeline(
+    console.log("Loading model: Xenova/all-MiniLM-L6-v2...");
+    _embedderInstance = await pipeline(
       "feature-extraction",
       "Xenova/all-MiniLM-L6-v2"
     );
     console.log("Model loaded successfully for embedding.");
   } catch (error) {
-    console.error("Error loading transformers model:", error);
-    embedderInstance = null;
+    console.error("Error loading embedding model:", error);
+    _embedderInstance = null;
+  } finally {
+    modelLoadedResolve();
   }
 })();
 
-const getEmbedding = async (text) => {
-  if (!embedderInstance) {
-    throw new Error("Embedding model not loaded.");
-  }
-  if (!text || typeof text !== "string" || text.trim() === "") {
-    console.warn("The input was empty or invalid. Returning a zero vector.");
+export const getEmbedding = async (text) => {
+  if (!_embedderInstance) return new Array(384).fill(0);
+  if (!text?.trim()) return new Array(384).fill(0);
+  try {
+    const { data } = await _embedderInstance(text, { pooling: "mean", normalize: true });
+    return Array.from(data);
+  } catch {
     return new Array(384).fill(0);
   }
-
-  try {
-    const output = await embedderInstance(text, {
-      pooling: "mean",
-      normalize: true,
-    });
-
-    return Array.from(output.data);
-  } catch (error) {
-    console.error("Error generating embedding with transformers:", error);
-    throw new Error(`Embedding generation failed: ${error.message}`);
-  }
 };
 
-const calculateCosineSimilarity = (vecA, vecB) => {
-  if (
-    !vecA ||
-    !vecB ||
-    vecA.length === 0 ||
-    vecB.length === 0 ||
-    vecA.length !== vecB.length
-  ) {
-    return 0;
-  }
-
-  let dotProduct = 0;
-  let normA = 0;
-  let normB = 0;
-
+export const calculateCosineSimilarity = (vecA, vecB) => {
+  if (!vecA || !vecB || vecA.length !== vecB.length) return 0;
+  let dot = 0, na = 0, nb = 0;
   for (let i = 0; i < vecA.length; i++) {
-    dotProduct += vecA[i] * vecB[i];
-    normA += vecA[i] * vecA[i];
-    normB += vecB[i] * vecB[i];
+    dot += vecA[i] * vecB[i];
+    na += vecA[i] ** 2;
+    nb += vecB[i] ** 2;
   }
-
-  normA = Math.sqrt(normA);
-  normB = Math.sqrt(normB);
-
-  if (normA === 0 || normB === 0) {
-    return 0;
-  }
-
-  return dotProduct / (normA * normB);
+  na = Math.sqrt(na);
+  nb = Math.sqrt(nb);
+  return na && nb ? dot / (na * nb) : 0;
 };
 
-export default {
-  getEmbedding,
-  calculateCosineSimilarity,
-};
+export const embedderInstance = () => _embedderInstance;

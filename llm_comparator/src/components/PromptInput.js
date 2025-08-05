@@ -7,7 +7,7 @@ const PromptInput = ({
   textareaRef,
 }) => {
   const [prompt, setPrompt] = useState("");
-  const selectedModels = ["grok", "gemini", "ollama"];
+  const selectedModels = ["grok", "gemini"];
 
   const handleSubmit = () => {
     if (prompt.trim()) {

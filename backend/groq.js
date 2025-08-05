@@ -1,25 +1,36 @@
-const Groq = require("groq-sdk");
-require("dotenv").config();
+import Groq from "groq-sdk";
+import dotenv from "dotenv";
+dotenv.config();
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
-const groq = new Groq({ apiKey: GROQ_API_KEY });
-
-async function callGroq(prompt) {
-  if (!GROQ_API_KEY) return "No Grok API key configured";
+export async function callGroq(prompt) {
+  const cleanedPrompt = prompt?.trim();
+  if (!cleanedPrompt) return "Groq Error: Prompt is empty";
 
   try {
     const response = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.3,
+      model: "deepseek-r1-distill-llama-70b", 
+      messages: [
+        {
+          role: "user",
+          content: cleanedPrompt,
+        },
+      ],
     });
 
-    return response.choices[0]?.message?.content || "No Grok response";
-  } catch (error) {
-    console.error("Grok API error:", error);
-    return `Grok Error: ${error.message || error.toString()}`;
+    const content = response?.choices?.[0]?.message?.content;
+    if (!content || typeof content !== "string") {
+      console.error("Groq returned an invalid response:", response);
+      return "Groq Error: Invalid response structure";
+    }
+
+    return content.trim();
+  } catch (err) {
+    console.error("Groq Error:", err.message || err.toString());
+    if (err.response) {
+      console.error("Groq Full Error Response:", err.response.data);
+    }
+    return `Groq Error: ${err.message || "Unknown error"}`;
   }
 }
-
-module.exports = { callGroq };

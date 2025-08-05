@@ -21,12 +21,12 @@ const App = () => {
     const newEntry = {
       prompt,
       responses: {
-        grok: selectedModels.includes("grok")
+        groq: selectedModels.includes("groq")
           ? ""
-          : "No response (model not selected)",
+          : "Ge††ing Response",
         gemini: selectedModels.includes("gemini")
           ? ""
-          : "No response (model not selected)",
+          : "Ge††ing Response",
       },
     };
 
@@ -37,6 +37,9 @@ const App = () => {
       );
 
       if (sessionIdx !== -1) {
+        if (!Array.isArray(copy[sessionIdx].prompts)) {
+          copy[sessionIdx].prompts = [];
+        }
         const promptExists = copy[sessionIdx].prompts.findIndex(
           (p) => p.prompt === prompt
         );
@@ -56,7 +59,7 @@ const App = () => {
     });
 
     try {
-      const response = await axios.post("http://localhost:5000/ask", {
+      const response = await axios.post("http://localhost:4000/ask", {
         prompt,
         models: selectedModels,
       });
@@ -64,12 +67,9 @@ const App = () => {
       const updatedEntry = {
         ...newEntry,
         responses: {
-          ...newEntry.responses,
-          ...Object.fromEntries(
-            Object.entries(response.data).filter(([model]) =>
-              selectedModels.includes(model)
-            )
-          ),
+          // always include both model responses
+          groq: response.data.groq,
+          gemini: response.data.gemini,
         },
         similarity: response.data.cosine_similarity,
       };
@@ -79,7 +79,7 @@ const App = () => {
         const sessionIdx = copy.findIndex(
           (s) => s.sessionId === currentSessionId
         );
-        if (sessionIdx !== -1) {
+        if (sessionIdx !== -1 && Array.isArray(copy[sessionIdx].prompts)) {
           const promptIdx = copy[sessionIdx].prompts.findIndex(
             (p) => p.prompt === prompt
           );
@@ -101,9 +101,10 @@ const App = () => {
     } catch (err) {
       const errorEntry = {
         ...newEntry,
-        responses: Object.fromEntries(
-          selectedModels.map((m) => [m, "Error: Failed to fetch response"])
-        ),
+        responses: {
+          groq: "Error: Failed to fetch response",
+          gemini: "Error: Failed to fetch response",
+        },
       };
 
       setHistory((prev) => {
@@ -111,7 +112,7 @@ const App = () => {
         const sessionIdx = copy.findIndex(
           (s) => s.sessionId === currentSessionId
         );
-        if (sessionIdx !== -1) {
+        if (sessionIdx !== -1 && Array.isArray(copy[sessionIdx].prompts)) {
           const promptIdx = copy[sessionIdx].prompts.findIndex(
             (p) => p.prompt === prompt
           );
@@ -130,9 +131,9 @@ const App = () => {
         }
         return copy;
       });
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
   };
 
   const handleDelete = useCallback(

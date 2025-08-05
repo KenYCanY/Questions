@@ -18,6 +18,10 @@ export function constructEnhancedPrompt(userPrompt, classifiedType) {
       suffix =
         " Explain thoroughly but concisely. Organize your explanation into 2-3 concise paragraphs, or approximately 150-200 words. Use clear and direct language.";
       break;
+    case "ANALYTIC_QUESTION":
+      suffix =
+        " Provide a detailed, evidence-based analysis in 3-5 concise sentences. Use logical reasoning and, if applicable, reference general knowledge.";
+      break;
     case "OPINION_BASED_QUESTION":
       suffix =
         " Provide a balanced, brief opinion or perspective. Acknowledge different viewpoints if applicable. Limit to 2-3 sentences. Avoid verbose phrasing.";

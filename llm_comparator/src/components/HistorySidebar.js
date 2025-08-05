@@ -1,4 +1,5 @@
-import React from 'react';
+// ✅ HistorySidebar.js
+import React from "react";
 
 const HistorySidebar = ({ history, setPromptFromHistory, isOpen, toggleSidebar, onDelete, onNewChat }) => {
   return (
@@ -33,12 +34,11 @@ const HistorySidebar = ({ history, setPromptFromHistory, isOpen, toggleSidebar, 
                   {session.prompts.map(({ prompt }, promptIndex) => (
                     <li key={promptIndex} className="flex justify-between items-center p-2 bg-gray-100 rounded">
                       <span
-                          className="truncate cursor-pointer"
-                          onClick={() => setPromptFromHistory(session.sessionId)}
+                        className="truncate cursor-pointer"
+                        onClick={() => setPromptFromHistory(session.sessionId)}
                       >
                         {prompt}
                       </span>
-
                       <button
                         className="text-red-500"
                         onClick={() => onDelete(session.sessionId, promptIndex)}
@@ -58,3 +58,5 @@ const HistorySidebar = ({ history, setPromptFromHistory, isOpen, toggleSidebar, 
 };
 
 export default HistorySidebar;
+
+

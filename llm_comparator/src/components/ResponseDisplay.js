@@ -8,16 +8,11 @@ const ResponseDisplay = ({ history }) => {
       ) : (
         history.map(({ prompt, responses, similarity }, index) => (
           <div key={index} className="mb-6 flex flex-col">
-            {" "}
             <div className="flex justify-between items-start mb-4">
-              {" "}
               {similarity && similarity.length > 0 ? (
                 <div className="flex justify-start bg-white">
-                  {" "}
                   <div className="max-w-sm border rounded-lg p-4 bg-gray-50 shadow-sm text-left">
-                    {" "}
                     <h3 className="text-lg font-semibold mb-2 text-gray-800">
-                      {" "}
                       Similarity Score:
                     </h3>
                     <ul className="text-gray-700 prose prose-sm max-w-none">
@@ -36,7 +31,6 @@ const ResponseDisplay = ({ history }) => {
                 <div className="max-w-sm invisible"></div>
               )}
               <div className="flex justify-end">
-                {" "}
                 <div className="max-w-lg border rounded-lg p-4 bg-blue-50 shadow-sm">
                   <h3 className="text-md font-medium mb-2 text-blue-700">
                     Your Question
@@ -45,8 +39,9 @@ const ResponseDisplay = ({ history }) => {
                 </div>
               </div>
             </div>
+
             <div className="grid grid-cols-2 gap-4 mt-6">
-              {["grok", "gemini"].map((model) => (
+              {["groq", "gemini"].map((model) => (
                 <div
                   key={model}
                   className="border rounded-lg p-4 shadow-sm bg-white min-h-[150px] min-w-[250px]"
@@ -57,7 +52,7 @@ const ResponseDisplay = ({ history }) => {
                   <div
                     className="text-gray-700 prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{
-                      __html: responses[model] || "No response",
+                      __html: responses?.[model] || "Ge††ing Response",
                     }}
                   />
                 </div>
