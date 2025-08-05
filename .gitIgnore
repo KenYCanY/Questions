@@ -1,5 +1,0 @@
-abc.txt
-backend/.env
-backend/node_modules
-llm_comparator/node_modules
-.DS_Store
